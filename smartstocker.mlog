@@ -1,0 +1,49 @@
+jump inventory.search.end equal inventory null
+op add k k 1
+op mod k k 55
+lookup unit thingy k
+ubind thingy
+ulocate building core false @copper cx cy found inventory
+
+inventory.search.end:
+	set i 0
+	set lowest @copper
+	jump 16 equal i 4
+	jump 16 equal i 5
+	jump 16 equal i 8
+	jump 16 equal i 13
+	lookup item item i
+	sensor itemAmount inventory item
+	sensor lowestAmount inventory lowest
+	select lowest lessThanEq itemAmount lowestAmount item lowest
+	op add i i 1
+	jump 8 lessThan i 16
+	getlink object i
+	set object sorter1
+	sensor maxConfig object @config
+	jump 24 notEqual maxConfig @copper
+	set maxStock 2500
+	jump 37 always x false
+	jump 27 notEqual maxConfig @lead
+	set maxStock 5000
+	jump 37 always x false
+	jump 30 notEqual maxConfig @metaglass
+	set maxStock 7500
+	jump 37 always x false
+	jump 33 notEqual maxConfig @graphite
+	set maxStock 10000
+	jump 37 always x false
+	jump 36 notEqual maxConfig @sand
+	set maxStock 20000
+	jump 37 always x false
+	set maxStock 100000
+	sensor lowestAmount inventory lowest
+	op lessThanEq padConfig lowestAmount maxStock
+	set i 0
+	getlink pad i
+	sensor linkType pad @type
+	jump 45 notEqual linkType @landing-pad
+	control enabled pad padConfig 0 0 0
+	control config pad lowest 0 0 0
+	op add i i 1
+	jump 40 lessThan i @links

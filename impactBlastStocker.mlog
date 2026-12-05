@@ -1,0 +1,9 @@
+sensor bc container1 @blast-compound
+jump 3 notEqual bc null
+set bc 1
+sensor tit container1 @titanium
+jump 6 notEqual tit null
+set tit 1
+op div ratio bc tit
+select padConfig lessThan ratio .29 @blast-compound @titanium
+control config pad1 padConfig 0 0 0

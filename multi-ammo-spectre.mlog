@@ -1,0 +1,57 @@
+sensor max vault1 @itemCapacity
+op sub max max 100
+
+sensor v.thor vault1 @thorium
+sensor v.graph vault1 @graphite
+sensor v.phase vault1 @phase-fabric
+sensor v.pyra vault1 @pyratite
+
+radar enemy any any distance spectre1 1 enemy
+op notEqual hasenemy enemy null
+control enabled projector1 hasenemy
+
+jump phase.end greaterThan v.phase 0
+
+control config pad1 @phase-fabric
+end
+
+phase.end:
+	jump setGraphite equal v.graph 0
+
+	jump setGraphite greaterThan v.thor max
+	control config pad1 @thorium
+	jump unload always
+
+setGraphite:
+	jump setPyratite greaterThan v.graph max
+	control config pad1 @graphite
+	jump unload always
+
+setPyratite:
+	op greaterThanEq a v.pyra max
+	op lessThan b v.pyra max
+	op add @counter @counter b
+	control config pad1 @thorium
+	op add @counter @counter a
+	control config pad1 @pyratite
+
+
+unload:
+
+	jump unloadGraphite equal v.thor 0
+	control config unloader1 @thorium
+	control config unloader2 @thorium
+	control config unloader3 @thorium
+	end
+
+unloadGraphite:
+	jump unloadPyratite equal v.graph 0
+	control config unloader1 @graphite
+	control config unloader2 @graphite
+	control config unloader3 @graphite
+	end
+
+unloadPyratite:
+	control config unloader1 @pyratite
+	control config unloader2 @pyratite
+	control config unloader3 @pyratite
