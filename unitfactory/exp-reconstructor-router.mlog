@@ -1,0 +1,22 @@
+getlink reconstructor 0
+sensor velainside reconstructor @vela 
+sensor irot reconstructor @rotation
+sensor reconx reconstructor @x 
+sensor recony reconstructor @y
+sensor recon reconstructor @type
+set rot irot
+jump 16 equal velainside false #if there is no vela inside then do nothing at all
+ubind @mega
+jump 8 notEqual @flag 0 #check if flagged
+jump 8 equal @controlled 1 #check if controlled
+op add rot rot 1 #increment rotation
+op mod rot rot 4 #loop rotation (0,1,2,3,0,1,2,3 etc)
+ucontrol build reconx recony recon rot 0
+op sub testrot rot irot
+jump 16 equal testrot 1 #rotation math, if rotation goes beyond +1 or -1 original then it will be backwards and wont work 
+op sub rot irot 1
+ucontrol unbind 0 0 0 0 0
+wait .5
+jump 8 equal 1 1
+end
+
