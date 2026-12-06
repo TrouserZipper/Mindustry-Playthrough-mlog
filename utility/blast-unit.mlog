@@ -99,3 +99,5 @@ setmeetpoint.end:
 	jump inv.dump.end lessThan inv.total inv.max
 
 	ucontrol move drop.x drop.y
+	ucontrol flag 0
+	ubind null
