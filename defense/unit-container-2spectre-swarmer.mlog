@@ -1,0 +1,96 @@
+getlink inv 0
+set item @surge-alloy
+sensor inv.item inv item
+sensor inv.cap inv @itemCapacity
+sensor inv.x inv @x
+sensor inv.y inv @y
+op div inv.item.min inv.cap 2
+
+set bud null
+
+op add @counter @counter transfer.con.max
+op lessThanEq transfer.con.min inv.item inv.item.min
+op add @counter @counter transfer.con.min
+op lessThanEq transfer.con.min inv.item inv.item.min
+op lessThan transfer.con.max inv.item inv.cap
+op mul b transfer.con.min 3
+op add @counter @counter b
+ucontrol flag 0
+ubind null
+end
+
+jump biggie.end notEqual biggie null
+op shl biggie 1 24
+op rand biggie biggie
+
+biggie.end:
+
+	sensor unit.status @unit @dead
+	jump transfer.start notEqual unit.status 1
+
+	set a 0
+
+unit.type.set:
+
+	set i 0
+	op add @counter @counter a
+	set unit.type @zenith
+	jump unit.bind.start always
+
+	set unit.type @poly
+	jump unit.bind.start always
+
+	set unit.type @mega
+	jump unit.bind.start always
+
+	set unit.type @flare
+	jump unit.bind.start always
+
+	set unit.type @quad
+	set a -2
+
+unit.bind.start:
+
+	set N 48
+
+	op add i i 1
+
+	ubind unit.type
+	sensor controlled @unit @controlled
+	op add @counter @counter controlled
+	set bud @unit
+
+	jump transfer.start notEqual bud null
+	jump unit.bind.start lessThanEq i N
+	op add a a 2
+	jump unit.type.set always
+
+transfer.start:
+
+	ucontrol flag biggie
+
+	ulocate building core false @copper cx cy found core
+
+	sensor unit.item @unit @firstItem
+	sensor unit.amt @unit @totalItems
+	sensor unit.cap @unit @itemCapacity
+
+	jump item.dump.end equal unit.item item
+
+item.dump.start:
+	sensor unit.amt @unit @totalItems
+	ucontrol move cx cy
+	ucontrol itemDrop core unit.amt
+	jump item.dump.start greaterThan unit.amt 0
+
+item.dump.end:
+
+	jump transfer.in greaterThan unit.amt 0
+
+	ucontrol move cx cy
+	ucontrol itemTake core item unit.cap
+	end
+
+transfer.in:
+	ucontrol move inv.x inv.y
+	ucontrol itemDrop inv unit.cap
