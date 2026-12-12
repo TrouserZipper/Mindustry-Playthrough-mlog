@@ -43,7 +43,10 @@ bindloop:
 	ubind unit
 	sensor f @unit @flag
 	jump bindloop notEqual f 0
+	jump bindloop equal @unit null
 
+	sensor config sorter1 @config
+	jump init.end equal sorter1 null
 
 	sensor inv.total @unit @totalItems
 
@@ -99,5 +102,4 @@ setmeetpoint.end:
 	jump inv.dump.end lessThan inv.total inv.max
 
 	ucontrol move drop.x drop.y
-	ucontrol flag 0
 	ubind null
