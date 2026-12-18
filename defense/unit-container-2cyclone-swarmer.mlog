@@ -8,6 +8,7 @@ op div inv.item.min inv.cap 2
 
 set bud null
 
+# Check container for unit transfer necessity
 op add @counter @counter transfer.con.max
 op lessThanEq transfer.con.min inv.item inv.item.min
 op add @counter @counter transfer.con.min
@@ -32,6 +33,8 @@ biggie.end:
 
 unit.type.set:
 
+
+	# This is a counter array
 	set i 0
 	op add @counter @counter a
 	set unit.type @zenith

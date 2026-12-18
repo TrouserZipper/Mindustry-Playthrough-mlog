@@ -1,3 +1,7 @@
+# Set the unit flag first
+op shl biggie 1 24
+op rand biggie biggie
+
 # Default core reference for operations
 jump start notEqual core null
 op add return2 @counter 1
@@ -6,9 +10,6 @@ ulocate building core false @copper cx cy found core
 
 # Ensure filling is initialized
 set filling 0
-
-op shl biggie 1 24
-op rand biggie biggie
 
 start:
 
@@ -19,7 +20,6 @@ start:
 	set max 1
 	op add return @counter 1
 	jump inventory.check always
-	op add return @counter 1
 	jump unit.transfer equal filling 1
 
 
@@ -29,7 +29,6 @@ start:
 	set max 2
 	op add return @counter 1
 	jump inventory.check always
-	op add return @counter 1
 	jump unit.transfer equal filling 1
 
 	set item @phase-fabric
@@ -38,7 +37,6 @@ start:
 	set max 1
 	op add return @counter 1
 	jump inventory.check always
-	op add return @counter 1
 	jump unit.transfer equal filling 1
 
 	set item @phase-fabric
@@ -47,14 +45,46 @@ start:
 	set max 3
 	op add return @counter 1
 	jump inventory.check always
-	op add return @counter 1
-	jump unit.transfer equal filling 1
+	jump unit.transfer.end equal filling 0
 
-	jump unit.unbind.end equal filling 1
+# Begin transferring items
+unit.transfer:
+
+	# Bind a unit if the unit is dead or null
+	sensor unit.status @unit @dead
+	op add return2 @counter 1
+	jump unit.bind equal unit.status 1
+
+	# Need to run this again to get the closest core to the unit
+	ulocate building core false @copper cx cy found core
+
+	sensor unit.item @unit @firstItem
+	sensor unit.amt @unit @totalItems
+	sensor unit.maxamt @unit @itemCapacity
+	sensor x inventory @x
+	sensor y inventory @y
+
+	jump item.give equal unit.item item
+
+	ucontrol move cx cy
+	ucontrol itemDrop core unit.amt
+	ucontrol itemTake core item unit.maxamt
+	jump unbind.end always
+
+item.give:
+	ucontrol move x y
+	ucontrol itemDrop inventory unit.amt
+
+	jump unbind.end always
+
+unit.transfer.end:
+
+	jump unbind.end equal filling 1
+
 	ucontrol flag 0
 	ubind null
 
-unit.unbind.end:
+unbind.end:
 
 	radar enemy any any distance tsunami1 0 enemy
 	op notEqual hasenemy enemy null
@@ -78,57 +108,20 @@ inventory.check:
 
 	jump filling equal filling 1
 
-	# Need to make sure we fill up the old item before checking for a new one
 	select filling lessThanEq item.amt item.min 1 0
-	select @counter equal filling 0 return @counter
-	set max.old max
-	set item.old item
-	set inventory.old inventory
 	set @counter return
 
-# Fill the old item
+# Fill the item
 filling:
-	set item item.old
-	set inventory inventory.old
 	sensor item.amt inventory item
 	sensor inventory.max inventory @itemCapacity
-	op div item.max inventory.max max.old
+	op div item.max inventory.max max
 
 	select filling greaterThanEq item.amt item.max 0 1
 
 	set @counter return
 
-# Begin transferring items from the core
-unit.transfer:
-
-	# Bind a unit if the unit is dead or null
-	sensor unit.status @unit @dead
-	op add return2 @counter 1
-	jump unit.bind equal unit.status 1
-
-	# Need to run this again to get the closest core to the unit
-	ulocate building core false @copper cx cy found core
-
-	sensor unit.item @unit @firstItem
-	sensor unit.amt @unit @totalItems
-	sensor unit.maxamt @unit @itemCapacity
-	sensor x inventory @x
-	sensor y inventory @y
-
-	jump item.give equal unit.item item
-
-	ucontrol move cx cy
-	ucontrol itemDrop core unit.amt
-	ucontrol itemTake core item unit.maxamt
-	set @counter return
-
-item.give:
-	ucontrol move x y
-	ucontrol itemDrop inventory unit.amt
-
-	set @counter return
-
-
+# Bind a unit
 unit.bind:
 
 	set a 0
@@ -156,7 +149,13 @@ unit.array.end:
 
 	# Cycle through all units of that type by checking for 
 	# unit amount
+	set N 24
+
+	jump core.null equal core null
+
 	sensor N core unit.type
+
+core.null:
 
 	op add i i 1
 
