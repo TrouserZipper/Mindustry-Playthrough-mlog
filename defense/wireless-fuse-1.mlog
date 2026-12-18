@@ -1,0 +1,179 @@
+# Default core reference for operations
+jump start notEqual core null
+op add return2 @counter 1
+jump unit.bind always
+ulocate building core false @copper cx cy found core
+
+# Ensure filling is initialized
+set filling 0
+
+op shl biggie 1 24
+op rand biggie biggie
+ucontrol flag 0
+ucontrol unbind
+
+start:
+
+	# Check inventory levels
+	set item @thorium
+	set inventory container1
+	set threshold 3
+	set max 1
+	op add return @counter 1
+	jump inventory.check always
+	op add return @counter 1
+	jump unit.transfer equal filling 1
+
+
+	set item @titanium
+	set inventory container1
+	set threshold 4
+	set max 2
+	op add return @counter 1
+	jump inventory.check always
+	op add return @counter 1
+	jump unit.transfer equal filling 1
+
+	set item @phase-fabric
+	set inventory projector1
+	set threshold 2
+	set max 1
+	op add return @counter 1
+	jump inventory.check always
+	op add return @counter 1
+	jump unit.transfer equal filling 1
+
+	set item @phase-fabric
+	set inventory container1
+	set threshold 10
+	set max 3
+	op add return @counter 1
+	jump inventory.check always
+	op add return @counter 1
+	jump unit.transfer equal filling 1
+
+	jump unit.unbind.end equal filling 1
+	jump unit.unbind.end equal bud null
+	ucontrol flag 0
+	ucontrol unbind
+
+unit.unbind.end:
+
+	radar enemy any any distance tsunami1 0 enemy
+	op notEqual hasenemy enemy null
+	sensor tank.cryo tank1 @cryofluid
+	op lessThan tank.condition tank.cryo 1600
+	op or overdrive.condition hasenemy tank.condition
+	control enabled projector1 overdrive.condition
+
+	end
+
+# Check inventory for conditions
+# container max divided by threshold is what is checked for
+# If filling, fill up and then set filling to 0
+# item is item to check for
+# inventory is the block
+inventory.check:
+
+	sensor item.amt inventory item
+	sensor inventory.max inventory @itemCapacity
+	op div item.min inventory.max threshold
+
+	jump filling equal filling 1
+
+	# Need to make sure we fill up the old item before checking for a new one
+	select filling lessThanEq item.amt item.min 1 0
+	select @counter equal filling 0 return @counter
+	set max.old max
+	set item.old item
+	set inventory.old inventory
+	set @counter return
+
+# Fill the old item
+filling:
+	set item item.old
+	set inventory inventory.old
+	sensor item.amt inventory item
+	sensor inventory.max inventory @itemCapacity
+	op div item.max inventory.max max.old
+
+	select filling greaterThanEq item.amt item.max 0 1
+
+	set @counter return
+
+# Begin transferring items from the core
+unit.transfer:
+
+	# Bind a unit if the unit is dead or null
+	sensor unit.status @unit @dead
+	op add return2 @counter 1
+	jump unit.bind equal unit.status 1
+
+	# Need to run this again to get the closest core to the unit
+	ulocate building core false @copper cx cy found core
+
+	sensor unit.item @unit @firstItem
+	sensor unit.amt @unit @totalItems
+	sensor unit.maxamt @unit @itemCapacity
+	sensor x inventory @x
+	sensor y inventory @y
+
+	jump item.give equal unit.item item
+
+	ucontrol move cx cy
+	ucontrol itemDrop core unit.amt
+	ucontrol itemTake core item unit.maxamt
+	set @counter return
+
+item.give:
+	ucontrol move x y
+	ucontrol itemDrop inventory unit.amt
+
+	set @counter return
+
+
+unit.bind:
+
+	set a 0
+
+# This is a counter array
+unit.array.start:
+	set i 0
+	op add @counter @counter a
+	set unit.type @zenith
+	jump unit.array.end always
+
+	set unit.type @poly
+	jump unit.array.end always
+
+	set unit.type @mega
+	jump unit.array.end always
+
+	set unit.type @quad
+	jump unit.array.end always
+
+	set unit.type @flare
+	set a -2
+
+unit.array.end:
+
+	# Cycle through all units of that type by checking for 
+	# unit amount
+	sensor N core unit.type
+
+	op add i i 1
+
+	ubind unit.type
+	sensor controlled @unit @controlled
+	op add @counter @counter controlled
+	set bud @unit
+
+	jump unit.bind.end notEqual bud null
+	jump unit.array.end lessThanEq i N
+	op add a a 2
+	jump unit.array.start always
+
+unit.bind.end:
+	set bud null
+	ucontrol flag biggie
+	set @counter return2
