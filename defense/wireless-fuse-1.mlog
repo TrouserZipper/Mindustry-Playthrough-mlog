@@ -9,8 +9,6 @@ set filling 0
 
 op shl biggie 1 24
 op rand biggie biggie
-ucontrol flag 0
-ucontrol unbind
 
 start:
 
@@ -53,9 +51,8 @@ start:
 	jump unit.transfer equal filling 1
 
 	jump unit.unbind.end equal filling 1
-	jump unit.unbind.end equal bud null
 	ucontrol flag 0
-	ucontrol unbind
+	ubind null
 
 unit.unbind.end:
 
